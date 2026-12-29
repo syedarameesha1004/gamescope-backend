@@ -1,6 +1,9 @@
 import json
+
+import joblib
 import pandas as pd
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 app = FastAPI(title="GameScope API")
 
@@ -56,3 +59,27 @@ def games(genre: str = None, platform: str = None, publisher: str = None,
     found = pick_games(genre, platform, publisher, year, search)
     start = (max(page, 1) - 1) * 20
     return {"total": len(found), "page": page, "games": to_list(found.iloc[start:start + 20])}
+model = joblib.load("model.joblib")
+
+
+class NewGame(BaseModel):
+    platform: str
+    genre: str
+    publisher: str
+    year: int
+
+
+@app.post("/api/predict")
+def predict(game: NewGame):
+    clues = pd.DataFrame([{
+        "Platform": game.platform,
+        "Genre": game.genre,
+        "Publisher": game.publisher,
+        "Year_of_Release": game.year,
+    }])
+    guess = model.predict(clues)[0]
+    return {
+        "predicted_sales": round(float(guess), 2),
+        "unit": "million copies",
+        "note": "This is only an estimate from past games, not a promise.",
+    }
