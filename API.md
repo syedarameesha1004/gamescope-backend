@@ -1,0 +1,10 @@
+GET  /api/summary
+GET  /api/filters
+GET  /api/games
+GET  /api/top-games
+GET  /api/top-publishers
+GET  /api/trends
+GET  /api/regional-sales
+GET  /api/compare
+POST /api/predict
+POST /api/chat
