@@ -2,7 +2,7 @@ import json
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="GameScope API")
@@ -83,3 +83,41 @@ def predict(game: NewGame):
         "unit": "million copies",
         "note": "This is only an estimate from past games, not a promise.",
     }
+SALES = ["NA_Sales", "EU_Sales", "JP_Sales", "Other_Sales", "Global_Sales"]
+
+
+@app.get("/api/top-games")
+def top_games(genre: str = None, platform: str = None, publisher: str = None, year: int = None):
+    found = pick_games(genre, platform, publisher, year)
+    return to_list(found.nlargest(10, "Global_Sales")[["Name", "Platform", "Year_of_Release"] + SALES])
+
+
+@app.get("/api/top-publishers")
+def top_publishers():
+    table = df.groupby("Publisher")[SALES].sum().round(2)
+    return to_list(table.nlargest(10, "Global_Sales").reset_index())
+
+
+@app.get("/api/trends")
+def trends(genre: str = None, platform: str = None):
+    found = pick_games(genre, platform)
+    table = found.groupby("Year_of_Release").agg(games=("Name", "count"), sales=("Global_Sales", "sum"))
+    return to_list(table.round(2).reset_index())
+
+
+@app.get("/api/regional-sales")
+def regional_sales():
+    table = df.groupby("Genre")[SALES].sum().round(2)
+    return to_list(table.reset_index())
+
+
+@app.get("/api/compare")
+def compare(game1: str, game2: str):
+    answer = []
+    for name in [game1, game2]:
+        found = df[df["Name"].str.lower() == name.strip().lower()]
+        if found.empty:
+            raise HTTPException(status_code=404, detail=f"Game not found: {name}")
+        totals = found[SALES].sum().round(2).to_dict()
+        answer.append({"Name": found.iloc[0]["Name"], "Platforms": found["Platform"].tolist(), **totals})
+    return answer
