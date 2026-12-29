@@ -1,0 +1,58 @@
+import json
+import pandas as pd
+from fastapi import FastAPI
+
+app = FastAPI(title="GameScope API")
+
+df = pd.read_csv("data/clean_games.csv")
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/summary")
+def summary():
+    return {
+        "total_games": len(df),
+        "total_sales": round(float(df["Global_Sales"].sum()), 2),
+        "platforms": int(df["Platform"].nunique()),
+        "genres":  int(df["Genre"].nunique()),
+        "publishers" : int(df["Publisher"].nunique()),
+    }
+def to_list(table):
+    return json.loads(table.to_json(orient="records"))
+
+
+def pick_games(genre=None, platform=None, publisher=None, year=None, search=None):
+    games = df
+    if genre:
+        games = games[games["Genre"] == genre]
+    if platform:
+        games = games[games["Platform"] == platform]
+    if publisher:
+        games = games[games["Publisher"] == publisher]
+    if year:
+        games = games[games["Year_of_Release"] == year]
+    if search:
+        games = games[games["Name"].str.contains(search, case=False, regex=False)]
+    return games
+
+
+@app.get("/api/filters")
+def filters():
+    return {
+        "genres": sorted(df["Genre"].unique().tolist()),
+        "platforms": sorted(df["Platform"].unique().tolist()),
+        "publishers": sorted(df["Publisher"].unique().tolist()),
+        "years": sorted(df["Year_of_Release"].unique().tolist()),
+    }
+
+
+@app.get("/api/games")
+def games(genre: str = None, platform: str = None, publisher: str = None,
+          year: int = None, search: str = None, page: int = 1):
+    found = pick_games(genre, platform, publisher, year, search)
+    start = (max(page, 1) - 1) * 20
+    return {"total": len(found), "page": page, "games": to_list(found.iloc[start:start + 20])}
