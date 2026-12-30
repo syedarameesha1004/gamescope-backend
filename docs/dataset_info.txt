@@ -1,0 +1,39 @@
+Title: GameScope Dataset Documentation
+Source: Video Game Sales with Ratings (Kaggle) and the GameScope cleaning script
+Link: https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings/
+
+What the dataset contains:
+Each row is one game on one platform. A game released on two platforms has two rows. The cleaned data covers release years from 1980 to 2016.
+
+Column meanings:
+- Name: The title of the video game.
+- Platform: The gaming console or system, for example PS4, X360, Wii, PC or DS.
+- Year_of_Release: The year the game was released. The dataset has no release month.
+- Genre: The category of the game, for example Action, Sports, Shooter or Role-Playing.
+- Publisher: The company that published the game, for example Nintendo or Activision.
+- NA_Sales: Sales in North America, in millions of copies.
+- EU_Sales: Sales in Europe, in millions of copies.
+- JP_Sales: Sales in Japan, in millions of copies.
+- Other_Sales: Sales in the rest of the world, in millions of copies.
+- Global_Sales: Total worldwide sales, in millions of copies. It is the sum of the four regions, with tiny rounding differences.
+- Critic_Score: Average critic score from Metacritic, from 0 to 100.
+- User_Score: Average user score from Metacritic, from 0 to 10.
+- Rating: ESRB age rating, for example E for Everyone, T for Teen or M for Mature.
+
+How we cleaned the data:
+- The original file had 16,719 rows. After cleaning, 16,443 rows remain.
+- 271 rows with no name, genre or release year were removed.
+- 4 rows dated after 2016 were removed.
+- 1 repeated game with the same name, platform and year was removed.
+- Missing publishers were changed to "Unknown".
+- User scores that said "tbd" were changed to blank.
+- Missing critic scores were left blank, because about half of the games have none.
+
+How the prediction model works:
+A Random Forest estimates global sales from platform, genre, publisher and release year. Regional sales are never used as inputs, because they add up to the answer. On unseen games its average error (MAE) was 0.503 million copies, compared with 0.619 million for a simple average guess. Its R2 was 0.117, so it explains only a small part of why games sell.
+
+Limitations:
+- Critic scores exist for about 49 percent of games and user scores for about 45 percent.
+- The data has no price, marketing budget, release month or profit information.
+- The data stops in 2016, so it does not describe the current market.
+- Past sales do not guarantee the future sales of a new game.

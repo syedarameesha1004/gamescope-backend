@@ -1,0 +1,29 @@
+Title: Genre and Regional Sales Patterns
+Source: GameScope analysis of the cleaned Video Game Sales with Ratings dataset, 1980 to 2016
+Link: https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings/
+
+Market size by region:
+North America is the largest region with about 49 percent of all sales. Europe has about 27 percent, Japan about 15 percent and the rest of the world about 9 percent.
+
+North America:
+Action, Sports and Shooter are the three best-selling genres in North America.
+
+Europe:
+Action, Sports and Shooter also lead in Europe, followed by Racing. Racing takes a slightly bigger share in Europe than in the world overall.
+
+Japan:
+Japan is different from the other regions. Role-Playing is the top genre, with about 27 percent of Japanese sales. Shooter is the lowest of the 12 genres in Japan, with about 3 percent. Nintendo is by far the biggest publisher in Japan, and the Nintendo DS is the best-selling platform there.
+
+Other regions:
+The rest of the world follows a pattern similar to Europe, led by Action, Sports and Shooter.
+
+Genre summary:
+- Action has the most games and the highest total sales, about 20 percent of the world total.
+- Sports is second in total sales, with about 15 percent.
+- Shooter is third in total sales. It is popular in North America and Europe but weak in Japan.
+- Role-Playing is fourth. Japan buys more Role-Playing games than North America does.
+- Platform games have the highest average sales per game. Nintendo makes up about half of all sales in this genre.
+- Adventure and Strategy have the lowest average sales per game.
+
+Sales over time:
+Total yearly sales in this dataset rose to a peak in 2008 and then fell. Part of the later fall may be because the data for recent years is incomplete.

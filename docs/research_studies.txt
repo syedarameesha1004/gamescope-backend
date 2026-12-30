@@ -1,0 +1,20 @@
+Title: What Research Says About Video Game Sales
+Source: Two studies, named below
+Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC10197035
+
+Study 1: Flawless victory! Investigating search and experience qualities as antecedent predictors of video game success
+Authors: Sven Heidenreich, Franziska Handrich and Tobias Kraemer. Journal: Electronic Markets, 2023.
+Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC10197035
+What they studied: 351 computer games released from 2010 to 2015 and their sales in Europe over 36 months.
+What they found: In the first 18 months, a popular brand had the strongest link with sales, followed by good reviews, awards and a multiplayer mode. Good content also helped. In the next 18 months, brand, reviews, awards and multiplayer still mattered, and good graphics and sound became important. Production cost had no clear effect.
+Limits: The study covers only computer games and only Europe. It did not test release timing or genre separately.
+
+Study 2: Factors that Impact Video Game Sales
+Published by: Undergraduate statistics project competition, CauseWeb, 2017.
+Link: https://www.causeweb.org/usproc/sites/default/files/usclap/2017-2/Factors_that_Impact_Video_Game_Sales.pdf
+What they studied: The same Kaggle dataset that GameScope uses, with 6,947 games left after rows with missing values were removed.
+What they found: Higher critic scores, and scores from more critics, went together with higher sales in every region. Role-Playing and Fighting games did better in Japan. Higher user scores were surprisingly linked with lower global sales.
+Limits: This is a student paper. Removing rows with missing values may leave out older and less popular games, and the models explained only about 34 to 50 percent of the differences in sales.
+
+What both studies agree on:
+Critic reviews matter, but reviews alone do not decide how well a game sells.

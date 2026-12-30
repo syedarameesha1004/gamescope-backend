@@ -1,0 +1,27 @@
+Title: Factors Linked to Video Game Sales in the GameScope Data
+Source: GameScope analysis of the cleaned Video Game Sales with Ratings dataset, 1980 to 2016
+Link: https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings/
+
+Important note:
+These are patterns in past data. They show what goes together with high sales. They do not prove that one thing causes another.
+
+Platform:
+The platforms with the highest total sales are PS2, Xbox 360, PS3, Wii and Nintendo DS. A platform owned by many people gives a game more possible buyers.
+
+Genre:
+Action, Sports, Shooter and Role-Playing have the highest total sales. This is partly because many games are released in these genres.
+
+Publisher:
+Nintendo has the highest total sales, about 20 percent of the world total. Electronic Arts and Activision come next. Large publishers own well-known game series, which can help new games sell.
+
+Critic scores:
+Games with higher critic scores usually sell more. Games scoring above 90 sold about 3.25 million copies on average, while games scoring 60 to 70 sold about 0.38 million. The link is still weak overall, with a correlation of about 0.25, so a good score does not guarantee high sales.
+
+User scores:
+User scores have almost no link with sales. The correlation is about 0.09.
+
+Region:
+Tastes differ by region. A genre that sells well in North America, such as Shooter, can sell poorly in Japan.
+
+Hits and ordinary games:
+Most games sell little. Half of the games sold 0.17 million copies or less, and only about 12 percent reached 1 million. A few giant hits, such as Wii Sports, pull the average up.
