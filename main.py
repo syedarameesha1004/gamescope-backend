@@ -4,7 +4,9 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from chat import ask
 
 app = FastAPI(title="GameScope API")
 
@@ -129,3 +131,15 @@ def compare(game1: str, game2: str):
         totals = found[SALES].sum().round(2).to_dict()
         answer.append({"Name": found.iloc[0]["Name"], "Platforms": found["Platform"].tolist(), **totals})
     return answer
+
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/api/chat")
+def chat(body: Question):
+    try:
+        return ask(body.question)
+    except Exception as error:
+        print("Chat error:", type(error).__name__)
+        raise HTTPException(status_code=503, detail="The assistant is busy. Please try again in a minute.")
