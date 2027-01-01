@@ -6,7 +6,7 @@ GameScope is a data science project about video game sales. This repository is t
 
 **Frontend repository:** https://github.com/bsdsf25a025-nimra/gamescope-frontend
 
-**Live website:** coming soon
+**Live website:** https://gamescope-omega.vercel.app
 
 ## The problem
 
@@ -17,7 +17,7 @@ What makes a video game sell? Sales depend on the platform, genre, publisher and
 - Cleaned dataset of 16,443 game releases from 1980 to 2016
 - API for totals, filters, search, rankings, yearly trends, regional sales and game comparison
 - Sales prediction with a Random Forest
-- RAG chatbot that answers only from our documents and shows its sources
+- RAG chatbot that answers only from our documents and dataset, and shows its sources
 - Docker setup
 
 ## Architecture
@@ -39,7 +39,9 @@ flowchart LR
 
 ## Dataset
 
-[Video Game Sales with Ratings](https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings/) from Kaggle. Each row is one game on one platform. Sales are in millions of copies. Column meanings are in [docs/dataset_info.txt](docs/dataset_info.txt).
+[Video Game Sales with Ratings](https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings/) from Kaggle. Each row is one game on one platform. Sales are in millions of copies. The sales come from VGChartz and the ratings from Metacritic. Column meanings are in [docs/dataset_info.txt](docs/dataset_info.txt).
+
+Licence: No license is listed on the Kaggle page
 
 ### Cleaning decisions
 
@@ -76,9 +78,12 @@ The Random Forest beats the baseline, but it explains only a small part of sales
 
 1. `build_index.py` cuts the four files in `docs` into 10 pieces, turns them into embeddings and saves them in a FAISS index.
 2. `chat.py` finds the 4 pieces closest to the question.
-3. Gemini writes an answer using only those pieces, and the API returns it with its sources.
+3. If the question mentions a game, `chat.py` also looks up its sales in the cleaned dataset.
+4. Gemini writes an answer using only that information, and the API returns it with its sources.
 
-If the documents do not contain the answer, the chatbot says it does not know. For example, it refuses "Who won the 2022 football World Cup?".
+If a user types only a game name, such as "barbie", the chatbot lists the matching games straight from the dataset without using the AI.
+
+If the documents and dataset do not contain the answer, the chatbot says it does not know. For example, it refuses "Who won the 2022 football World Cup?".
 
 ## API
 
@@ -150,6 +155,10 @@ python build_index.py
 
 ## Screenshots
 
+GameScope website with the time machine set to the 1980s:
+
+![GameScope website](images/website.png)
+
 All API addresses:
 
 ![API list](images/api-list.png)
@@ -178,13 +187,13 @@ Backend running in Docker:
 
 Python, Pandas, NumPy, Scikit-learn, FastAPI, LangChain, FAISS, Google Gemini, Docker, GitHub and Vercel.
 
-The backend is deployed on Vercel instead of Render with our TA's permission, because Render asked for a payment card.
+The frontend and backend are deployed on Vercel instead of Render with our TA's permission, because Render asked for a payment card.
 
 ## Who did what
 
 | Person | Work |
 |---|---|
 | Rameesha Fatima | Data cleaning, prediction model, API, chatbot, Docker and backend deployment |
-| Nimra | EDA notebook and charts, React website, and the first set of chatbot documents |
+| Nimra Muaz | EDA notebook and charts, React website, and the first set of chatbot documents |
 
 We used Claude to help write and explain code. We ran and tested the code ourselves.
