@@ -158,7 +158,7 @@ python build_index.py
 
 ## Screenshots
 
-GameScope website with the time machine set to the 1980s:
+GameScope website with the time machine set to 1985:
 
 ![GameScope website](images/website.png)
 
@@ -174,7 +174,7 @@ Sales prediction:
 
 ![Sales prediction](images/prediction.png)
 
-Chatbot answer with sources:
+Chatbot answering a question about a game, with its source:
 
 ![Chatbot answer](images/chatbot.png)
 
