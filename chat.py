@@ -1,3 +1,4 @@
+from difflib import get_close_matches
 from functools import lru_cache
 from pathlib import Path
 
@@ -56,6 +57,9 @@ def clean(text):
 
 clean_names = " " + games["Name"].map(clean) + " "
 
+name_sets = clean_names.map(lambda name: set(name.split()))
+all_words = sorted({word for name in name_sets for word in name if len(word) > 4})
+
 # Words such as "wii", "racing" and "nintendo", with the column each one belongs to
 publishers = games["Publisher"].value_counts()
 LABELS = {clean(p): ("Publisher", p) for p in publishers[publishers >= 50].index if p != "Unknown"}
@@ -69,6 +73,12 @@ def describe(found, sales="Global_Sales"):
     for _, game in found.nlargest(5, sales).iterrows():
         lines.append(f"- {game['Name']} ({game['Platform']}, {game['Year_of_Release']}): {game[sales]} million copies")
     return "\n".join(lines)
+
+
+def almost(words, found):
+    """Forgive small spelling mistakes: "princess" also finds "princesses"."""
+    near = [{w, *(get_close_matches(w, all_words, n=20, cutoff=0.8) if len(w) > 4 else [])} for w in words]
+    return found[[all(group & name for group in near) for name in name_sets[found.index]]]
 
 
 def find_games(question):
@@ -115,7 +125,10 @@ def find_games(question):
     years = [int(w) for w in text.split() if w.isdigit() and 1980 <= int(w) <= 2016]
     name_words = {w for w in text.split() if w not in ASKING and not (w.isdigit() and int(w) in years)}
     if name_words:
-        found = found[[name_words <= set(n.split()) for n in clean_names[found.index]]]
+        exact = found[[name_words <= name for name in name_sets[found.index]]]
+        # Try the forgiving search only for two or more name words, or for a very short question
+        forgive = len(exact) == 0 and (len(name_words) > 1 or len(words) <= 2)
+        found = almost(name_words, found) if forgive else exact
     elif len(found) == len(games) and not years and sales == "Global_Sales" and not {"game", "games"} & set(words):
         return None
     if len(found) == 0:
@@ -152,6 +165,9 @@ def get_link(piece):
 def ask(question):
     if clean(question) in ("hello", "hey", "hey there", "hello there"):
         return {"answer": "Hello! Ask me about a game, a genre or video game sales.", "sources": []}
+
+    if clean(question) in ("thanks", "thank you"):
+        return {"answer": "You're welcome! Ask me another one.", "sources": []}
 
     # A. If the question is about games in the dataset, answer with the real numbers
     facts = find_games(question)
