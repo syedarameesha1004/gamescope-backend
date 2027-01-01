@@ -8,13 +8,6 @@ load_dotenv()
 
 games = pd.read_csv("data/clean_games.csv")
 
-
-def clean(text):
-    return " ".join("".join(c if c.isalnum() else " " for c in text.lower()).split())
-
-
-clean_names = games["Name"].map(clean)
-
 RULES = """You are the GameScope assistant. You answer questions about video game sales.
 Use ONLY the pieces of text below. Do not use anything else you know.
 If the pieces do not contain the answer, reply exactly: I don't know. My documents do not cover that.
@@ -22,6 +15,119 @@ Keep the answer short and in simple words.
 
 Pieces:
 """
+
+# Short names people type, and the real names in the dataset
+NICKNAMES = {
+    "gta 3": "grand theft auto iii",
+    "gta 4": "grand theft auto iv",
+    "gta 5": "grand theft auto v",
+    "gta": "grand theft auto",
+    "cod": "call of duty",
+    "nfs": "need for speed",
+    "ac": "assassin s creed",
+    "ff": "final fantasy",
+}
+
+# Words that only ask the question and never name a game
+ASKING = set("""a about all an and any are at best better biggest by can copies copy did do does ever for from game games
+give had has have highest how i in is it list many me million most much name of on one or popular release released
+releases sale sales sell selling sells show sold tell than that the their there these top total versus vs was were what
+when which with year you""".split())
+
+# Questions with these words are about the documents, not about one game
+TOPICS = {"genre", "genres", "platform", "platforms", "publisher", "publishers", "region", "regions", "critic", "critics",
+          "score", "scores", "rating", "ratings", "model", "data", "dataset", "peak", "trend", "trends"}
+
+REGIONS = {
+    "japan": "JP_Sales",
+    "europe": "EU_Sales",
+    "north america": "NA_Sales",
+}
+
+DATA_SOURCE = {
+    "title": "GameScope cleaned dataset",
+    "link": "https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings/",
+}
+
+
+def clean(text):
+    return " ".join("".join(c if c.isalnum() else " " for c in text.lower()).split())
+
+
+clean_names = " " + games["Name"].map(clean) + " "
+
+# Words such as "wii", "racing" and "nintendo", with the column each one belongs to
+publishers = games["Publisher"].value_counts()
+LABELS = {clean(p): ("Publisher", p) for p in publishers[publishers >= 50].index if p != "Unknown"}
+LABELS.update({clean(g): ("Genre", g) for g in games["Genre"].unique() if g not in ("Platform", "Misc")})
+LABELS.update({clean(p): ("Platform", p) for p in games["Platform"].unique()})
+
+
+def describe(found, sales="Global_Sales"):
+    place = "worldwide" if sales == "Global_Sales" else "in " + next(r for r in REGIONS if REGIONS[r] == sales).title()
+    lines = [f"Releases found: {len(found)}. Total sales {place}: {found[sales].sum():.2f} million copies. Best sellers:"]
+    for _, game in found.nlargest(5, sales).iterrows():
+        lines.append(f"- {game['Name']} ({game['Platform']}, {game['Year_of_Release']}): {game[sales]} million copies")
+    return "\n".join(lines)
+
+
+def find_games(question):
+    """Look for games in the dataset. Returns the facts as text, or None."""
+    text = f" {clean(question)} "
+    for short, full in NICKNAMES.items():
+        text = text.replace(f" {short} ", f" {full} ")
+
+    # 1. Is a region mentioned? Then use that region's sales
+    sales = "Global_Sales"
+    for region, column in REGIONS.items():
+        if f" {region} " in text:
+            sales = column
+            text = text.replace(f" {region} ", " ")
+
+    words = text.split()
+    if "why" in words:
+        return None
+
+    # 2. Is the whole text part of a game's name?
+    if words and text.strip() not in LABELS:
+        found = games[clean_names.str.contains(f" {' '.join(words)} ", regex=False)]
+        if len(found) > 0:
+            return describe(found, sales)
+
+    # 3. Is a full game name inside the question? Longest names first, and no name words may be left over
+    rest, names = text, []
+    for name in sorted({n for n in clean_names if len(n) > 5 and n in text and n.strip() not in LABELS}, key=len)[::-1]:
+        if name in rest and not set(name.split()) <= ASKING:
+            names.append(name)
+            rest = rest.replace(name, " ")
+    left = set(rest.split()) - ASKING - TOPICS - set(LABELS)
+    if names and not any(not w.isdigit() for w in left):
+        return describe(games[clean_names.isin(names)], sales)
+    if TOPICS & set(words):
+        return None
+
+    # 4. Use the platform, genre or publisher, then look for the words that are left in the names
+    found = games
+    for label, (column, value) in LABELS.items():
+        if f" {label} " in text:
+            found = found[found[column] == value]
+            text = text.replace(f" {label} ", " ")
+    years = [int(w) for w in text.split() if w.isdigit() and 1980 <= int(w) <= 2016]
+    name_words = {w for w in text.split() if w not in ASKING and not (w.isdigit() and int(w) in years)}
+    if name_words:
+        found = found[[name_words <= set(n.split()) for n in clean_names[found.index]]]
+    elif len(found) == len(games) and not years and sales == "Global_Sales" and not {"game", "games"} & set(words):
+        return None
+    if len(found) == 0:
+        return None
+
+    # 5. Keep only the year they asked for
+    if years:
+        in_year = found[found["Year_of_Release"].isin(years)]
+        if len(in_year) == 0:
+            return f"The dataset has no such releases from {years[0]}. From other years:\n{describe(found, sales)}"
+        found = in_year
+    return describe(found, sales)
 
 
 @lru_cache
@@ -43,43 +149,24 @@ def get_link(piece):
     return None
 
 
-def describe(found):
-    lines = []
-    for game in found.nlargest(5, "Global_Sales").itertuples():
-        lines.append(f"- {game.Name} ({game.Platform}, {game.Year_of_Release}): {game.Global_Sales} million copies")
-    return "\n".join(lines)
-
-
 def ask(question):
-    words = clean(question)
-    data_source = {
-        "title": "GameScope cleaned dataset",
-        "link": "https://www.kaggle.com/rush4ratio/video-game-sales-with-ratings/",
-    }
+    if clean(question) in ("hello", "hey", "hey there", "hello there"):
+        return {"answer": "Hello! Ask me about a game, a genre or video game sales.", "sources": []}
 
-    # A. The person typed only a game name, so answer straight from the data
-    found = games[(" " + clean_names + " ").str.contains(f" {words} ", regex=False)]
-    if words and len(found) > 0:
-        answer = f"I found {len(found)} releases with that name. Best sellers:\n{describe(found)}"
-        return {"answer": answer, "sources": [{**data_source, "snippet": describe(found)[:200]}]}
+    # A. If the question is about games in the dataset, answer with the real numbers
+    facts = find_games(question)
+    if facts:
+        return {"answer": facts, "sources": [{**DATA_SOURCE, "snippet": "Looked up in the cleaned data, without AI."}]}
 
-    # B. The question mentions a game, so give its numbers to the AI too
-    mentioned = games[[len(name) > 3 and f" {name} " in f" {words} " for name in clean_names]]
-
+    # B. If not, search the documents and let the AI answer from them
     index, ai = get_tools()
-
     pieces = index.similarity_search(question, k=4)
     text = "\n\n".join(piece.page_content for piece in pieces)
-    if len(mentioned) > 0:
-        text += "\n\nGames from the dataset:\n" + describe(mentioned)
-
     answer = ai.invoke([("system", RULES + text), ("human", question)]).text.strip()
 
     if answer.startswith("I don't know"):
         return {"answer": answer, "sources": []}
     sources = []
-    if len(mentioned) > 0:
-        sources.append({**data_source, "snippet": describe(mentioned)[:200]})
     for piece in pieces:
         sources.append({
             "title": piece.metadata["title"],
@@ -90,7 +177,8 @@ def ask(question):
 
 
 if __name__ == "__main__":
-    for question in ["barbie", "How many copies did Wii Sports sell?", "Which genre is most popular in Japan?", "Who won the 2022 football World Cup?"]:
+    for question in ["GTA", "which is the best selling barbie game of 2015", "Which genre is most popular in Japan?",
+                     "Who won the 2022 football World Cup?"]:
         result = ask(question)
         print("\nQ:", question)
         print("A:", result["answer"])

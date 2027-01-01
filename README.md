@@ -76,12 +76,15 @@ The Random Forest beats the baseline, but it explains only a small part of sales
 
 ## Chatbot (RAG)
 
-1. `build_index.py` cuts the four files in `docs` into 10 pieces, turns them into embeddings and saves them in a FAISS index.
-2. `chat.py` finds the 4 pieces closest to the question.
-3. If the question mentions a game, `chat.py` also looks up its sales in the cleaned dataset.
-4. Gemini writes an answer using only that information, and the API returns it with its sources.
+The chatbot has two ways to answer:
 
-If a user types only a game name, such as "barbie", the chatbot lists the matching games straight from the dataset without using the AI.
+**Questions about games**, such as "GTA" or "best selling barbie game of 2015": `chat.py` looks up the sales in the cleaned dataset with Pandas. The AI is not used, so it cannot guess a number.
+
+**Other questions**, such as "Do critic scores affect sales?":
+
+1. `build_index.py` has already cut the four files in `docs` into 10 pieces, turned them into embeddings and saved them in a FAISS index.
+2. `chat.py` finds the 4 pieces closest to the question.
+3. Gemini writes an answer using only those pieces, and the API returns it with its sources.
 
 If the documents and dataset do not contain the answer, the chatbot says it does not know. For example, it refuses "Who won the 2022 football World Cup?".
 
