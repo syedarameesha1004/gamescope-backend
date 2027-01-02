@@ -95,7 +95,7 @@ If the documents and dataset do not contain the answer, the chatbot says it does
 | GET | `/api/health` | Shows that the API is running |
 | GET | `/api/summary` | Total games, sales, platforms, genres and publishers |
 | GET | `/api/filters` | Choices for the website's dropdowns |
-| GET | `/api/games` | Games, 20 per page. Options: `genre`, `platform`, `publisher`, `year`, `search`, `page` |
+| GET | `/api/games` | Games, 20 per page. Options: `genre`, `platform`, `publisher`, `year`, `search`, `page`, `sort` (`Name`, `Year_of_Release` or `Global_Sales`), `order` (`asc` or `desc`) |
 | GET | `/api/top-games` | 10 best-selling games. Options: `genre`, `platform`, `publisher`, `year` |
 | GET | `/api/top-publishers` | 10 best-selling publishers |
 | GET | `/api/trends` | Number of games and sales per year. Options: `genre`, `platform` |
@@ -196,7 +196,7 @@ The frontend and backend are deployed on Vercel instead of Render with our TA's 
 
 | Person | Work |
 |---|---|
-| Rameesha Fatima | Data cleaning, prediction model, API, chatbot, Docker and backend deployment |
+| Rameesha Fatima | Data cleaning, prediction model, API, chatbot, Docker, backend deployment and 3D design of the website |
 | Nimra Muaz | EDA notebook and charts, React website, and the first set of chatbot documents |
 
 We used Claude to help write and explain code. We ran and tested the code ourselves.
