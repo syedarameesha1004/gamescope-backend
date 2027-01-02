@@ -22,6 +22,18 @@ def test_filters_change_the_games():
     assert all(game["Genre"] == "Racing" for game in data["games"])
 
 
+def test_games_can_be_sorted():
+    oldest = client.get("/api/games?sort=Year_of_Release&order=asc").json()
+    assert oldest["total"] == 16443
+    assert oldest["games"][0]["Year_of_Release"] == 1980
+
+    data = client.get("/api/games?genre=Racing&sort=Name&order=desc").json()
+    names = [game["Name"].lower() for game in data["games"]]
+    assert names == sorted(names, reverse=True)
+
+    assert client.get("/api/games?sort=Publisher").status_code == 422
+
+
 def test_compare_adds_all_platforms():
     data = client.get("/api/compare?game1=Wii Sports&game2=Tetris").json()
     assert data[1]["Global_Sales"] == 35.84

@@ -1,4 +1,5 @@
 import json
+from typing import Literal
 
 import joblib
 import pandas as pd
@@ -65,8 +66,14 @@ def filters():
 
 @app.get("/api/games")
 def games(genre: str = None, platform: str = None, publisher: str = None,
-          year: int = None, search: str = None, page: int = 1):
+          year: int = None, search: str = None, page: int = 1,
+          sort: Literal["Name", "Year_of_Release", "Global_Sales"] = None,
+          order: Literal["asc", "desc"] = "asc"):
     found = pick_games(genre, platform, publisher, year, search)
+    if sort:
+        # "stable" keeps equal games in the same order, so no game repeats on the next page
+        found = found.sort_values(sort, ascending=order == "asc", kind="stable",
+                                  key=lambda c: c.str.lower() if sort == "Name" else c)
     start = (max(page, 1) - 1) * 20
     return {"total": len(found), "page": page, "games": to_list(found.iloc[start:start + 20])}
 model = joblib.load("model.joblib")
