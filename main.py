@@ -73,7 +73,7 @@ def games(genre: str = None, platform: str = None, publisher: str = None,
     if sort:
         # "stable" keeps equal games in the same order, so no game repeats on the next page
         found = found.sort_values(sort, ascending=order == "asc", kind="stable",
-                                  key=lambda c: c.str.lower() if sort == "Name" else c)
+                                  key=lambda c: c.str.strip().str.lower() if sort == "Name" else c)
     start = (max(page, 1) - 1) * 20
     return {"total": len(found), "page": page, "games": to_list(found.iloc[start:start + 20])}
 model = joblib.load("model.joblib")
